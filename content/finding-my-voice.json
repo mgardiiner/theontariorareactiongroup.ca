@@ -8,7 +8,11 @@
     "title": "The moment they <em>spoke up.</em>",
     "lede": "Advocacy rarely starts with a podium. It starts with a question nobody would answer, a form nobody would sign, a diagnosis nobody would name. These are the stories of people in Ontario's rare disease community finding their voice — and using it."
   },
-  "filters": ["All stories", "Patients", "Caregivers"],
+  "filters": [
+    "All stories",
+    "Patients",
+    "Caregivers"
+  ],
   "showFilters": false,
   "emptyMessage": "The first Finding My Voice stories are being written now — check back soon.",
   "shareCta": {
@@ -19,5 +23,23 @@
       "href": "/contact"
     }
   },
-  "stories": []
+  "stories": [
+    {
+      "authorName": "Beth Vanstone",
+      "authorRole": "Caregiver",
+      "category": "Caregiver",
+      "filterKey": "Caregivers",
+      "title": "Where SHOULD patient engagement begin?",
+      "body": "I recently had the opportunity to participate on a panel at the Patient Voice Partners - Patient Engagement forum. The panel was discussing clinical trials and I was happy to represent the patient voice. Here are some of my speaking points.<br>The patient voice must be heard, valued and meaningfully incorporated before the first page of a clinical trial protocol is even written.It was a privilege to participate in a panel discussion on patient engagement in clinical trials, bringing forward the patient perspective and highlighting the importance of: Meaningfully involving patients in identifying endpoints that matter most to them and understanding what side effects they are willing to tolerate. Fairly compensating patients for their time and travel. Removing geographical barriers through telehealth, local laboratories and community clinics. Providing accessible, clear and understandable trial information. Maintaining open communication throughout the trial and ensuring results are shared with participants.Meaningful patient engagement is not a checkbox. It is an ongoing partnership that should inform every stage of clinical research.Clinical trials should be designed not only for patients, but with patients.<br>",
+      "image": "/uploads/6d2ccf8a-ec19-40c8-a4a7-a6db918f87b0-3l87m.jpg",
+      "initials": "BV",
+      "imgLabel": "Photo · Beth Vanstone",
+      "readTime": "1 min read",
+      "id": 1,
+      "slug": "beth-vanstone",
+      "imgClass": "s1",
+      "imgGradient": "",
+      "quote": ""
+    }
+  ]
 }
