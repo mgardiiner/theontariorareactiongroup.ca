@@ -1,0 +1,23 @@
+{
+  "seo": {
+    "title": "Finding My Voice · Ontario Rare Action Group",
+    "description": "Finding My Voice is where members of our community write about speaking up — the moment they stopped waiting to be heard and started advocating for themselves and for others."
+  },
+  "header": {
+    "crumb": "Finding My Voice",
+    "title": "The moment they <em>spoke up.</em>",
+    "lede": "Advocacy rarely starts with a podium. It starts with a question nobody would answer, a form nobody would sign, a diagnosis nobody would name. These are the stories of people in Ontario's rare disease community finding their voice — and using it."
+  },
+  "filters": ["All stories", "Patients", "Caregivers"],
+  "showFilters": false,
+  "emptyMessage": "The first Finding My Voice stories are being written now — check back soon.",
+  "shareCta": {
+    "title": "Found your voice? <em>We're listening.</em>",
+    "body": "If you've spoken up for yourself, for your child, or for someone else living with a rare disease, we'd like to share how you did it. No experience writing required — we'll help.",
+    "cta": {
+      "label": "Share your story",
+      "href": "/contact"
+    }
+  },
+  "stories": []
+}

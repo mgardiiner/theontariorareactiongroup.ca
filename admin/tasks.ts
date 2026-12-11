@@ -10,7 +10,9 @@
 //
 // EVERY function here works on an immutable clone and never mutates its argument.
 
-export type TaskKey = 'event' | 'story' | 'partner' | 'media'
+import { reservedStorySlugs } from './schema'
+
+export type TaskKey = 'event' | 'story' | 'voice' | 'partner' | 'media'
 
 export interface TaskField {
   key: string
@@ -173,6 +175,52 @@ export const tasks: Record<TaskKey, TaskConfig> = {
             kind: 'area',
             required: true,
             placeholder: 'Five years and eleven specialists before a diagnosis',
+          },
+          { key: 'body', label: 'The story', kind: 'rich' },
+          { key: 'photo', label: 'A photo (optional)', kind: 'image' },
+        ],
+      },
+      { q: 'Here it is — does this look right?', review: true, fields: [] },
+    ],
+  },
+  // Same questions and the same shape as a patient story; only the file and the
+  // wording differ, so applyStory/readItems handle both.
+  voice: {
+    key: 'voice',
+    file: 'content/finding-my-voice.json',
+    tile: 'Post a Finding My Voice story',
+    glyph: '“', // “
+    desc: 'Publish someone’s story about speaking up, in the Finding My Voice section.',
+    pickTitle: 'Finding My Voice',
+    pickDesc: 'Publish a new Finding My Voice story, or change one that’s already up.',
+    newLabel: 'Post a new story',
+    existing: 'Finding My Voice stories already on the site',
+    newTitle: 'Posting a Finding My Voice story',
+    editTitle: 'Changing a Finding My Voice story',
+    done: 'The story is ready',
+    steps: [
+      {
+        q: 'Whose story is it?',
+        fields: [
+          { key: 'title', label: 'Their name', kind: 'text', required: true, placeholder: 'Maya Nakamura' },
+          { key: 'time', label: 'Their role', kind: 'text', placeholder: 'Parent and caregiver' },
+          {
+            key: 'format',
+            label: 'Which filter tab should it sit under?',
+            kind: 'choice',
+            choices: ['Caregiver', 'Patient', 'Clinician'],
+          },
+        ],
+      },
+      {
+        q: 'Now the story itself.',
+        fields: [
+          {
+            key: 'blurb',
+            label: 'The headline of their story',
+            kind: 'area',
+            required: true,
+            placeholder: 'The day I stopped waiting to be asked',
           },
           { key: 'body', label: 'The story', kind: 'rich' },
           { key: 'photo', label: 'A photo (optional)', kind: 'image' },
@@ -397,7 +445,7 @@ export function readItems(task: TaskKey, content: any): TaskItem[] {
         ref: { index },
       })
     })
-  } else if (task === 'story') {
+  } else if (task === 'story' || task === 'voice') {
     const arr: any[] = (content && content.stories) || []
     arr.forEach((s, index) => {
       items.push({
@@ -518,8 +566,11 @@ function applyStory(content: any, vals: Record<string, string>, ref: any): any {
     const maxId = c.stories.reduce((m: number, s: any) => Math.max(m, Number(s.id) || 0), 0)
     target.id = maxId + 1
 
-    // slug = kebab-case of the name, deduped against existing slugs
-    const existing = new Set(c.stories.map((s: any) => s.slug))
+    // slug = kebab-case of the name, deduped against existing slugs and against
+    // the collection listings' own URL segments (a story slugged
+    // "finding-my-voice" would be shadowed by that listing's static route).
+    const existing = new Set<string>(c.stories.map((s: any) => s.slug))
+    for (const reserved of reservedStorySlugs()) existing.add(reserved)
     const base = slugify(target.authorName) || 'story'
     let slug = base
     let n = 2
@@ -607,7 +658,7 @@ export function applyItem(
   ref: any | null
 ): any {
   if (task === 'event') return applyEvent(content, vals, ref)
-  if (task === 'story') return applyStory(content, vals, ref)
+  if (task === 'story' || task === 'voice') return applyStory(content, vals, ref)
   if (task === 'partner') return applyPartner(content, vals, ref)
   return applyMedia(content, vals, ref)
 }
@@ -620,7 +671,7 @@ export function removeItem(task: TaskKey, content: any, ref: any): any {
   const c = clone(content) || {}
   if (task === 'event') {
     if (Array.isArray(c.upcoming) && ref && typeof ref.index === 'number') c.upcoming.splice(ref.index, 1)
-  } else if (task === 'story') {
+  } else if (task === 'story' || task === 'voice') {
     if (Array.isArray(c.stories) && ref && typeof ref.index === 'number') c.stories.splice(ref.index, 1)
   } else if (task === 'partner') {
     const grp = c.partnerGroups && c.partnerGroups[ref.group]

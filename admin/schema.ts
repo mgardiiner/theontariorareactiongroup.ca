@@ -209,6 +209,173 @@ function ctaField(key: string, label: string): Field {
  */
 export const FOCUS_FILE = 'content/focus.json'
 
+/**
+ * Every story collection — Patient stories, Finding My Voice — is the same page
+ * built from the same fields, so they share one builder. Add a collection here
+ * and in composables/useStories.ts and it gets a listing, articles, an editor
+ * section and an /admin/<key> route with no new form code.
+ */
+/**
+ * Slugs no story may use. Each collection listing under /stories is a static
+ * route, and Nuxt matches a static segment before /stories/[slug], so a story
+ * slugged "finding-my-voice" would open the listing instead of its article.
+ * Derived from the sections themselves, so a third collection reserves itself.
+ */
+export function reservedStorySlugs(): string[] {
+  return sections
+    .map((s) => /^\/stories\/([a-z0-9-]+)$/.exec(s.path || '')?.[1])
+    .filter((s): s is string => !!s)
+}
+
+function storiesSection(opts: {
+  key: string
+  label: string
+  file: string
+  path: string
+  description: string
+}): Section {
+  return {
+    key: opts.key,
+    label: opts.label,
+    file: opts.file,
+    description: opts.description,
+    path: opts.path,
+    fields: [
+      seoField,
+      {
+        key: 'header',
+        label: 'Page header',
+        type: 'object',
+        fields: [
+          {
+            key: 'crumb',
+            label: 'Section name',
+            type: 'text',
+            required: true,
+            help: 'Shown on the tab that switches between story types, and in the breadcrumb.',
+          },
+          {
+            key: 'title',
+            required: true,
+            label: 'Page title',
+            type: 'html',
+            help: 'Wrap words in <em>…</em> for the italic accent.',
+          },
+          { key: 'lede', label: 'Intro paragraph', type: 'textarea' },
+        ],
+      },
+      {
+        key: 'showFilters',
+        label: 'Show the filter buttons',
+        type: 'boolean',
+        help: 'Turn this off to hide the filter pills on this page. The buttons below are kept, so you can turn them back on later.',
+      },
+      {
+        key: 'filters',
+        label: 'Filter buttons',
+        type: 'list',
+        itemType: 'text',
+        addLabel: 'Add a filter',
+        help: 'The first one is the "show everything" button. Each story picks one of these as its "Filter category".',
+      },
+      {
+        key: 'emptyMessage',
+        label: 'Message when there are no stories yet',
+        type: 'textarea',
+        advanced: true,
+      },
+      {
+        key: 'shareCta',
+        label: '"Share your story" band',
+        type: 'object',
+        fields: [
+          {
+            key: 'title',
+            required: true,
+            label: 'Title',
+            type: 'html',
+            help: 'Wrap words in <em>…</em> for the italic accent.',
+          },
+          { key: 'body', label: 'Body text', type: 'textarea' },
+          ctaField('cta', 'Button'),
+        ],
+      },
+      {
+        key: 'stories',
+        label: 'Stories',
+        type: 'list',
+        itemLabelKey: 'authorName',
+        addLabel: 'Add a story',
+        fields: [
+          { key: 'title', label: 'Headline', type: 'textarea', required: true },
+          { key: 'quote', label: 'Pull quote', type: 'textarea' },
+          { key: 'initials', label: 'Author initials', type: 'text' },
+          { key: 'authorName', label: 'Author name', type: 'text' },
+          { key: 'authorRole', label: 'Author role', type: 'text' },
+          { key: 'readTime', label: 'Read time (e.g. 9 min read)', type: 'text' },
+          {
+            key: 'body',
+            label: 'Story body',
+            type: 'textarea',
+            help: 'Leave a blank line between paragraphs.',
+            paragraphs: true,
+          },
+          {
+            key: 'image',
+            label: 'Photo',
+            type: 'image',
+            help: 'Upload a photo, or leave blank to use a colour.',
+          },
+          { key: '_settings', label: 'Settings', type: 'heading' },
+          {
+            key: 'slug',
+            required: true,
+            label: 'URL slug',
+            type: 'text',
+            help: `Used in the page address, e.g. ${opts.path}/pearl-cooley. Must be unique, and can't be a section address such as "finding-my-voice".`,
+          },
+          {
+            key: 'category',
+            label: 'Category',
+            type: 'text',
+            help: 'The label shown on the story card (e.g. Caregiver).',
+          },
+          {
+            key: 'filterKey',
+            label: 'Filter category',
+            type: 'select',
+            optionsFrom: 'filters',
+            help: 'Controls which filter tab this story appears under.',
+          },
+          {
+            key: 'imgClass',
+            label: 'Card image colour',
+            type: 'select',
+            help: 'The gradient shown on the story card image.',
+            options: [
+              { label: 'Indigo', value: 's1' },
+              { label: 'Dark blue', value: 's2' },
+              { label: 'Amber', value: 's3' },
+              { label: 'Blue-violet', value: 's4' },
+              { label: 'Gold', value: 's5' },
+              { label: 'Dark indigo', value: 's6' },
+            ],
+          },
+          { key: 'imgLabel', label: 'Image caption', type: 'text' },
+          { key: '_advanced', label: 'Advanced', type: 'heading' },
+          {
+            key: 'imgGradient',
+            label: 'Image gradient (CSS)',
+            type: 'text',
+            help: '(optional) overrides the article-header colour — leave as-is if unsure.',
+          },
+          { key: 'id', label: 'ID (unique number)', type: 'number' },
+        ],
+      },
+    ],
+  }
+}
+
 export const sections: Section[] = [
   {
     key: 'site',
@@ -541,128 +708,22 @@ export const sections: Section[] = [
       },
     ],
   },
-  {
+  storiesSection({
     key: 'stories',
     label: 'Patient stories',
     file: 'content/stories.json',
-    description:
-      'The stories listing page, the individual story articles, and the "share your story" call-to-action.',
     path: '/stories',
-    fields: [
-      seoField,
-      {
-        key: 'header',
-        label: 'Page header',
-        type: 'object',
-        fields: [
-          { key: 'crumb', label: 'Breadcrumb label', type: 'text' },
-          {
-            key: 'title',
-            required: true,
-            label: 'Page title',
-            type: 'html',
-            help: 'Wrap words in <em>…</em> for the italic accent.',
-          },
-          { key: 'lede', label: 'Intro paragraph', type: 'textarea' },
-        ],
-      },
-      {
-        key: 'filters',
-        label: 'Filter buttons',
-        type: 'list',
-        itemType: 'text',
-        addLabel: 'Add a filter',
-      },
-      {
-        key: 'shareCta',
-        label: '"Share your story" band',
-        type: 'object',
-        fields: [
-          {
-            key: 'title',
-            required: true,
-            label: 'Title',
-            type: 'html',
-            help: 'Wrap words in <em>…</em> for the italic accent.',
-          },
-          { key: 'body', label: 'Body text', type: 'textarea' },
-          ctaField('cta', 'Button'),
-        ],
-      },
-      {
-        key: 'stories',
-        label: 'Stories',
-        type: 'list',
-        itemLabelKey: 'authorName',
-        addLabel: 'Add a story',
-        fields: [
-          { key: 'title', label: 'Headline', type: 'textarea', required: true },
-          { key: 'quote', label: 'Pull quote', type: 'textarea' },
-          { key: 'initials', label: 'Author initials', type: 'text' },
-          { key: 'authorName', label: 'Author name', type: 'text' },
-          { key: 'authorRole', label: 'Author role', type: 'text' },
-          { key: 'readTime', label: 'Read time (e.g. 9 min read)', type: 'text' },
-          {
-            key: 'body',
-            label: 'Story body',
-            type: 'textarea',
-            help: 'Separate paragraphs with a blank line.',
-            paragraphs: true,
-          },
-          {
-            key: 'image',
-            label: 'Photo',
-            type: 'image',
-            help: 'Upload a photo, or leave blank to use a colour.',
-          },
-          { key: '_settings', label: 'Settings', type: 'heading' },
-          {
-            key: 'slug',
-            required: true,
-            label: 'URL slug',
-            type: 'text',
-            help: 'Used in the page address, e.g. pearl-cooley.',
-          },
-          {
-            key: 'category',
-            label: 'Category',
-            type: 'text',
-            help: 'The label shown on the story card (e.g. Caregiver).',
-          },
-          {
-            key: 'filterKey',
-            label: 'Filter category',
-            type: 'select',
-            optionsFrom: 'filters',
-            help: 'Controls which filter tab this story appears under.',
-          },
-          {
-            key: 'imgClass',
-            label: 'Card image colour',
-            type: 'select',
-            help: 'The gradient shown on the story card image.',
-            options: [
-              { label: 'Indigo', value: 's1' },
-              { label: 'Dark blue', value: 's2' },
-              { label: 'Amber', value: 's3' },
-              { label: 'Blue-violet', value: 's4' },
-              { label: 'Gold', value: 's5' },
-              { label: 'Dark indigo', value: 's6' },
-            ],
-          },
-          { key: 'imgLabel', label: 'Image caption', type: 'text' },
-          { key: '_advanced', label: 'Advanced', type: 'heading' },
-          {
-            key: 'imgGradient',
-            label: 'Image gradient (CSS)',
-            type: 'text',
-            help: '(optional) overrides the article-header colour — leave as-is if unsure.',
-          },
-          { key: 'id', label: 'ID (unique number)', type: 'number' },
-        ],
-      },
-    ],
-  },
+    description:
+      'The Patient Stories listing, the individual story articles, and the "share your story" call-to-action.',
+  }),
+  storiesSection({
+    key: 'finding-my-voice',
+    label: 'Finding My Voice',
+    file: 'content/finding-my-voice.json',
+    path: '/stories/finding-my-voice',
+    description:
+      'A second, separate set of stories that sits alongside Patient Stories under /stories \u2014 same fields, its own listing and articles.',
+  }),
   {
     key: 'events',
     label: 'Events',

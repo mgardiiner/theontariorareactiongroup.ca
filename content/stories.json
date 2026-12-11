@@ -13,6 +13,7 @@
     "Patients",
     "Caregivers"
   ],
+  "showFilters": true,
   "shareCta": {
     "title": "Your story belongs <em>here, too.</em>",
     "body": "If you're a patient, caregiver, sibling or clinician, we want to hear from you. We can interview you, transcribe your words, or publish a piece you've already written.",

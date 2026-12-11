@@ -154,6 +154,7 @@ import { photoFocus } from '~/utils/photoFocus'
 import site from '~/content/site.json'
 import events from '~/content/events.json'
 import stories from '~/content/stories.json'
+import voices from '~/content/finding-my-voice.json'
 import partners from '~/content/partners.json'
 import media from '~/content/media.json'
 import advocacy from '~/content/advocacy.json'
@@ -167,7 +168,9 @@ definePageMeta({ layout: 'default' })
 const liveCounts = {
   '/advocacy': advocacy.goals.length,
   '/challenges': challenges.challenges.length,
-  '/stories': stories.stories.length,
+  // The card links to /stories, which is now the home of both story
+  // collections, so the count covers both.
+  '/stories': stories.stories.length + voices.stories.length,
   '/events': events.upcoming.length,
   '/media': media.coverage.length,
   '/partners': partners.partnerGroups.reduce((n, g) => n + g.partners.length, 0),

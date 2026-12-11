@@ -20,7 +20,16 @@ export default defineNuxtConfig({
     preset: process.env.NODE_ENV !== 'development' ? 'github-pages' : undefined,
     prerender: {
       crawlLinks: true,
-      routes: ['/', '/404.html', '/sitemap.xml', '/version.json', ...adminRoutes],
+      // /stories/finding-my-voice is listed so it is built even before the
+      // first story links to it from a crawled page.
+      routes: [
+        '/',
+        '/404.html',
+        '/sitemap.xml',
+        '/version.json',
+        '/stories/finding-my-voice',
+        ...adminRoutes,
+      ],
       failOnError: true,
     },
   },

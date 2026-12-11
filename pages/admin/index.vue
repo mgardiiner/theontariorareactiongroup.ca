@@ -325,7 +325,7 @@ async function loadLastPublished() {
   if (c?.date) lastPublished.value = timeAgo(Date.parse(c.date))
 }
 
-const taskKeys = ['event', 'story', 'partner', 'media']
+const taskKeys = ['event', 'story', 'voice', 'partner', 'media']
 
 // ---- Screen-machine / wizard state (page-local) ----
 const task = ref(null) // TaskKey | null
