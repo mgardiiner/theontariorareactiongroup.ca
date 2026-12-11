@@ -1,0 +1,1 @@
+import{_ as t}from"./9OwQylFH.js";import{f as r,o as e}from"./BGPIrOUT.js";import"./DVL9uIWn.js";import"./CU50OGup.js";import"./D_dbAH01.js";import"./C-hmhS4X.js";import"./Bgr0NEnF.js";import"./C9RxzwaJ.js";import"./BkiAkXrA.js";const k={__name:"index",setup(p){return(i,m)=>{const o=t;return e(),r(o,{"collection-key":"stories"})}}};export{k as default};
