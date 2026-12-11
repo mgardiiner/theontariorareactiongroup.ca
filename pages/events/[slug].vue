@@ -52,15 +52,14 @@
 <script setup>
 import content from '~/content/events.json'
 import { photoFocus } from '~/utils/photoFocus'
+import { toParagraphs } from '~/utils/paragraphs'
 
 definePageMeta({ layout: 'default' })
 
 const route = useRoute()
 const event = content.past.find(e => e.slug === route.params.slug) || null
 
-const paragraphs = computed(() =>
-  (event?.body || '').split('\n\n').map(p => p.trim()).filter(Boolean)
-)
+const paragraphs = computed(() => toParagraphs(event?.body))
 
 // Photos may be plain paths or { src, caption } objects — accept either.
 const photos = computed(() =>

@@ -10,7 +10,7 @@
   <!-- textarea -->
   <label v-else-if="field.type === 'textarea'" :data-req-path="vpath || undefined" class="afld" :class="{ 'is-missing': missing }">
     <span class="afld-label">{{ field.label }}<ChangedNote /></span>
-    <textarea rows="3" v-model="obj[field.key]" :aria-invalid="missing || undefined"></textarea>
+    <textarea rows="3" v-model="obj[field.key]" :aria-invalid="missing || undefined" @blur="onTextareaBlur"></textarea>
     <MissingNote />
     <span v-if="field.help" class="afld-help">{{ field.help }}</span>
   </label>
@@ -172,6 +172,7 @@
 <script setup lang="ts">
 import { h, type Ref } from 'vue'
 import { type Field, blankFromFields, isBlank, isBlankText, missingRequired } from '~/admin/schema'
+import { cleanParagraphText } from '~/utils/paragraphs'
 
 const props = defineProps<{
   field: Field
@@ -205,6 +206,20 @@ function getByPath(obj: any, path: string): any {
 }
 
 const clone = (v: any) => (v === undefined ? v : JSON.parse(JSON.stringify(v)))
+
+// Paragraph fields store plain text (a blank line between paragraphs). Text pasted in
+// from a web page or another editor can carry HTML like <br><br>; convert it on blur
+// so the saved copy is clean, and say so, since the text visibly changes.
+function onTextareaBlur() {
+  if (!props.field.paragraphs) return
+  const value = props.obj[props.field.key]
+  if (typeof value !== 'string') return
+  const cleaned = cleanParagraphText(value)
+  if (cleaned !== value) {
+    props.obj[props.field.key] = cleaned
+    showToast('Converted pasted formatting into plain paragraphs.')
+  }
+}
 
 // ---- "Changed · Undo": this field differs from the live site ----
 const publishedValue = computed(() =>

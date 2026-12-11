@@ -89,6 +89,7 @@
 
 <script setup>
 import content from '~/content/stories.json'
+import { toParagraphs } from '~/utils/paragraphs'
 
 definePageMeta({ layout: 'default' })
 
@@ -98,9 +99,9 @@ const story = useStory(route.params.slug)
 const imgFailed = ref(false)
 const showPhoto = computed(() => !!story?.image && !imgFailed.value)
 
-const paragraphs = computed(() =>
-  story?.body.split('\n\n').filter(p => p.trim()) ?? []
-)
+// A blank line starts a new paragraph; HTML pasted into the body (e.g. <br><br>)
+// is converted to the same thing rather than shown as literal tags.
+const paragraphs = computed(() => toParagraphs(story?.body))
 </script>
 
 <style scoped>

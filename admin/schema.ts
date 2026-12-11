@@ -29,6 +29,9 @@ export interface Field {
   optionsFrom?: string // for 'select': key of a sibling/root string-list whose values become the choices (e.g. 'filters')
   fields?: Field[] // for 'object' and 'list' (the per-item fields, when items are objects)
   itemType?: 'text' | 'textarea' // for 'list' of plain strings (no per-item fields)
+  // For a 'textarea' the site shows as paragraphs (utils/paragraphs): HTML pasted into it
+  // is converted to blank-line paragraphs when the field loses focus.
+  paragraphs?: boolean
   itemLabelKey?: string // for 'list' of objects: which sub-field to show as each row's title
   addLabel?: string // for 'list'
   // The live page shows it with no fallback, so it can't be published empty (see missingRequired).
@@ -504,6 +507,7 @@ export const sections: Section[] = [
             label: 'Body text',
             type: 'textarea',
             help: 'Leave a blank line between paragraphs.',
+            paragraphs: true,
           },
         ],
       },
@@ -603,6 +607,7 @@ export const sections: Section[] = [
             label: 'Story body',
             type: 'textarea',
             help: 'Separate paragraphs with a blank line.',
+            paragraphs: true,
           },
           {
             key: 'image',
@@ -762,6 +767,7 @@ export const sections: Section[] = [
             label: 'Write-up',
             type: 'textarea',
             help: 'Leave a blank line between paragraphs.',
+            paragraphs: true,
           },
           {
             key: 'photos',

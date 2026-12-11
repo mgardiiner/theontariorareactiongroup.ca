@@ -54,13 +54,12 @@
 
 <script setup>
 import content from '~/content/about.json'
+import { toParagraphs } from '~/utils/paragraphs'
 
 definePageMeta({ layout: 'default' })
 
 // Same convention as story bodies: a blank line starts a new paragraph.
-function paragraphs (body) {
-  return (body || '').split('\n\n').map(p => p.trim()).filter(Boolean)
-}
+const paragraphs = toParagraphs
 </script>
 
 <style scoped>
