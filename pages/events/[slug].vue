@@ -28,7 +28,7 @@
         </figure>
 
         <div class="recap-body">
-          <p v-for="(para, i) in paragraphs" :key="i">{{ para }}</p>
+          <p v-for="(para, i) in paragraphs" :key="i"><LinkedText :text="para" /></p>
         </div>
 
         <!-- Photos from the day. Captions are optional. -->

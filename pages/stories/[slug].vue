@@ -50,7 +50,7 @@
 
         <!-- Story body -->
         <div class="story-body">
-          <p v-for="(para, i) in paragraphs" :key="i">{{ para }}</p>
+          <p v-for="(para, i) in paragraphs" :key="i"><LinkedText :text="para" /></p>
         </div>
 
         <!-- Back link -->

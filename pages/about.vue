@@ -31,7 +31,7 @@
           </div>
         </div>
         <div class="block-body">
-          <p v-for="(para, p) in paragraphs(block.body)" :key="p">{{ para }}</p>
+          <p v-for="(para, p) in paragraphs(block.body)" :key="p"><LinkedText :text="para" /></p>
         </div>
       </div>
     </section>

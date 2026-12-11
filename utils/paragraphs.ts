@@ -84,6 +84,65 @@ export function toParagraphs(body?: string | null): string[] {
     .filter(Boolean)
 }
 
+// ---- Web addresses → links (render time only; stored text stays plain) ----
+
+export interface TextPart {
+  text: string
+  href?: string
+}
+
+// A web address starts with http(s):// or www. and runs to whitespace, <>", or a
+// curly quote (never part of a raw address, but often wrapped around one).
+const URL_IN_TEXT = /\b(?:https?:\/\/|www\.)[^\s<>"“”‘’«»]+/gi
+
+const count = (s: string, ch: string) => s.split(ch).length - 1
+const OPENER: Record<string, string> = { ')': '(', ']': '[' }
+
+// Punctuation that ends the sentence, not the address: "see https://x.ca." or
+// "(https://x.ca)". A ")" or "]" stays when the address itself opened one.
+function trimTrailing(url: string): string {
+  for (;;) {
+    const ch = url.slice(-1)
+    const opener = OPENER[ch]
+    if (/[.,;:!?']/.test(ch)) url = url.slice(0, -1)
+    else if (opener && count(url, opener) < count(url, ch)) url = url.slice(0, -1)
+    else return url
+  }
+}
+
+// The link target, or null when it isn't a real web address. new URL() applies the
+// browser's own rules (bad ports, invalid host characters, international hosts) and
+// gives the same answer during server rendering and in the browser.
+function toHref(url: string): string | null {
+  const href = /^www\./i.test(url) ? `https://${url}` : url
+  try {
+    const { protocol, hostname } = new URL(href)
+    return (protocol === 'http:' || protocol === 'https:') && hostname.includes('.') ? href : null
+  } catch {
+    return null
+  }
+}
+
+// Splits one paragraph into text and link parts for the page to render. Joining
+// every part's text gives back the paragraph exactly. Links are only ever http(s).
+export function linkify(text: string): TextPart[] {
+  const parts: TextPart[] = []
+  let last = 0
+  for (const match of text.matchAll(URL_IN_TEXT)) {
+    const start = match.index ?? 0
+    // The tail of an email address or a longer host name (a@www.x.ca, foo.www.x.ca).
+    if (start > 0 && /[@.\-/]/.test(text[start - 1])) continue
+    const url = trimTrailing(match[0])
+    const href = toHref(url)
+    if (!href) continue
+    if (start > last) parts.push({ text: text.slice(last, start) })
+    parts.push({ text: url, href })
+    last = start + url.length
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) })
+  return parts
+}
+
 // For the admin: the textarea's own format (blank-line paragraphs) with any
 // pasted HTML converted, so it's stored clean. Plain text comes back unchanged,
 // so tidying a field nobody pasted HTML into never shows up as an edit.
