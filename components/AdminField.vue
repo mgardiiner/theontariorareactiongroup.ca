@@ -85,6 +85,11 @@
       {{ field.label }} <span class="afld-count">({{ list.length }})</span><ChangedNote />
     </legend>
     <p v-if="field.help" class="afld-help afld-group-help">{{ field.help }}</p>
+    <!-- The reorder controls are on every row, but nothing said what they do;
+         the website shows this list in exactly the order it is in here. -->
+    <p v-if="list.length > 1" class="afld-help afld-group-help">
+      Drag <span aria-hidden="true">⠿</span> or use ↑ ↓ to set the order these appear in on the website.
+    </p>
     <p v-if="missing" class="afld-error">
       {{
         isPrimitiveList && list.length
