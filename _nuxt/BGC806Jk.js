@@ -1,1 +1,0 @@
-import{_ as t}from"./DeDmW6lV.js";import{f as r,o as i}from"./Dv-ZlM98.js";import"./BeuRX_NX.js";import"./Cd-etYd5.js";import"./T-MyIvd9.js";import"./DEp0piSK.js";import"./Bgr0NEnF.js";import"./C9RxzwaJ.js";import"./BkiAkXrA.js";const d={__name:"index",setup(n){return(e,m)=>{const o=t;return i(),r(o,{"collection-key":"finding-my-voice"})}}};export{d as default};
