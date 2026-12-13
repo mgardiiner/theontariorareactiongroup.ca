@@ -175,6 +175,23 @@
       "imgClass": "s3",
       "imgGradient": "",
       "quote": ""
+    },
+    {
+      "authorName": "Lumina",
+      "authorRole": "Patient",
+      "category": "Patient",
+      "filterKey": "Patients",
+      "title": "For families like Lumina’s, the journey extends far beyond receiving a diagnosis.\n",
+      "body": "Meet Lumina, a little girl who truly lives up to her name 💜<br><br>Born in May 2022, Lumina brought incredible joy and sunshine into the lives of those around her. As she grew, her family began noticing changes in her development. Lumina started losing words she had previously learned, she started experiencing staring spells and was developing very limited hand function. She rarely used her hands to play or to feed herself, both of which were skills she had previously developed. In January 2024, Lumina was hospitalized due to uncontrolled shaking, seizure activity and influenza. A doctor requested genetic testing, and three months later, Lumina was diagnosed with Rett syndrome.<br>Rett syndrome is a rare genetic neurological disorder, most commonly caused by a spontaneous mutation in the MECP2 gene. It predominantly affects girls and can significantly impact communication, mobility and purposeful hand movements.<br><br>For families like Lumina’s, the journey extends far beyond receiving a diagnosis.<br><br>Accessing specialized healthcare, supportive therapies, treatment options and assistive communication technologies can present significant barriers.<br><br>Despite the challenges she faces, Lumina continues to bring light into the lives of those around her.<br><br>Her story serves as an important reminder of why greater awareness, continued research and equitable access to comprehensive care matter. Every individual living with a rare disease deserves the opportunity to reach their fullest potential.<br><br>You can follow Lumina’s journey through @sunshinemommajournals. Thank you to Lumina’s mom, Ashley, for allowing us to share Lumina’s story and shine a light on Rett syndrome 💜",
+      "image": "/uploads/b60bd6c5-efeb-410d-bf2e-3ab8a8b5d22f-xf0fp.jpg",
+      "initials": "L",
+      "imgLabel": "Photo · Lumina",
+      "readTime": "1 min read",
+      "id": 10,
+      "slug": "lumina",
+      "imgClass": "s4",
+      "imgGradient": "",
+      "quote": ""
     }
   ]
 }
