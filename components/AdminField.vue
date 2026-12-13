@@ -7,6 +7,14 @@
     <span v-if="field.help" class="afld-help">{{ field.help }}</span>
   </label>
 
+  <!-- date: a calendar picker, stored as ISO "YYYY-MM-DD" so it sorts -->
+  <label v-else-if="field.type === 'date'" :data-req-path="vpath || undefined" class="afld" :class="{ 'is-missing': missing }">
+    <span class="afld-label">{{ field.label }}<ChangedNote /></span>
+    <input type="date" v-model="obj[field.key]" :aria-invalid="missing || undefined" />
+    <MissingNote />
+    <span v-if="field.help" class="afld-help">{{ field.help }}</span>
+  </label>
+
   <!-- textarea -->
   <label v-else-if="field.type === 'textarea'" :data-req-path="vpath || undefined" class="afld" :class="{ 'is-missing': missing }">
     <span class="afld-label">{{ field.label }}<ChangedNote /></span>
@@ -85,10 +93,15 @@
       {{ field.label }} <span class="afld-count">({{ list.length }})</span><ChangedNote />
     </legend>
     <p v-if="field.help" class="afld-help afld-group-help">{{ field.help }}</p>
-    <!-- The reorder controls are on every row, but nothing said what they do;
-         the website shows this list in exactly the order it is in here. -->
+    <!-- The reorder controls are on every row, but nothing said what they do.
+         Most lists show on the website in exactly the order they are in here;
+         a list the site sorts for itself (stories, by publish date) says so
+         instead, through `orderNote` on the field. -->
     <p v-if="list.length > 1" class="afld-help afld-group-help">
-      Drag <span aria-hidden="true">⠿</span> or use ↑ ↓ to set the order these appear in on the website.
+      <template v-if="field.orderNote">{{ field.orderNote }}</template>
+      <template v-else>
+        Drag <span aria-hidden="true">⠿</span> or use ↑ ↓ to set the order these appear in on the website.
+      </template>
     </p>
     <p v-if="missing" class="afld-error">
       {{
@@ -178,6 +191,7 @@
 import { h, type Ref } from 'vue'
 import { type Field, blankFromFields, isBlank, isBlankText, missingRequired } from '~/admin/schema'
 import { cleanParagraphText } from '~/utils/paragraphs'
+import { todayYmd } from '~/utils/storyDate'
 
 const props = defineProps<{
   field: Field
@@ -324,7 +338,13 @@ function add() {
     list.value.push('')
     return
   }
-  list.value.push(blankFromFields(props.field.fields || []))
+  const item: any = blankFromFields(props.field.fields || [])
+  // A date left blank would sort the new item last, which is the opposite of
+  // what adding one means. Today is the right guess, and it stays editable.
+  for (const f of props.field.fields || []) {
+    if (f.type === 'date' && !item[f.key]) item[f.key] = todayYmd()
+  }
+  list.value.push(item)
   openItems.add(list.value[list.value.length - 1]) // a new item opens, ready to fill in
 }
 

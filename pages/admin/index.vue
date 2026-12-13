@@ -133,11 +133,13 @@
           <div v-for="f in currentStep.fields" :key="f.key" class="wiz-field">
             <label class="wiz-label" :for="'f-' + f.key">{{ fieldLabel(f) }}</label>
 
+            <!-- 'date' is the same box with a calendar picker: it stores the
+                 ISO date the site sorts stories by. -->
             <input
-              v-if="f.kind === 'text'"
+              v-if="f.kind === 'text' || f.kind === 'date'"
               :id="'f-' + f.key"
               v-model="vals[f.key]"
-              type="text"
+              :type="f.kind === 'date' ? 'date' : 'text'"
               class="wiz-input"
               :placeholder="f.placeholder"
               :aria-invalid="isFieldError(f) ? 'true' : undefined"
@@ -308,6 +310,7 @@ import {
 } from '~/admin/tasks'
 import { sections } from '~/admin/schema'
 import { latestCommit } from '~/utils/adminGithub'
+import { todayYmd } from '~/utils/storyDate'
 
 definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 
@@ -455,6 +458,9 @@ function seedDefaults(base) {
   for (const st of tasks[task.value].steps) {
     for (const f of st.fields || []) {
       if (f.kind === 'choice' && (out[f.key] == null || out[f.key] === '')) out[f.key] = f.choices[0]
+      // A new story defaults to today, so posting one puts it at the top of the
+      // list. Editing keeps whatever date the story already carries.
+      if (f.kind === 'date' && (out[f.key] == null || out[f.key] === '')) out[f.key] = todayYmd()
     }
   }
   return out

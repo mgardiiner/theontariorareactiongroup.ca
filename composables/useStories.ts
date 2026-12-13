@@ -1,5 +1,6 @@
 import patientContent from '~/content/stories.json'
 import voiceContent from '~/content/finding-my-voice.json'
+import { sortByDate } from '~/utils/storyDate'
 
 // Stories live in two separate collections that share one look, one set of
 // fields and one /stories home. Each has its own content file and its own
@@ -48,11 +49,12 @@ export function useStoryCollection(key: string) {
   return {
     collection,
     content: collection.content,
-    // Stored order is display order: newest first. Stories carry no date, so
-    // "newest" is the order they were added — the editor adds each new story to
-    // the top of the list (admin/tasks.ts) and can drag any story anywhere, and
-    // the listing renders exactly what the editor shows.
-    stories: computed(() => collection.content?.stories ?? []),
+    // Newest publish date first. The sort is stable (utils/storyDate), so
+    // stories sharing a date, and undated ones after them, stay in the order the
+    // editor dragged them into. It sorts a copy: edit and delete in the editor
+    // address the stored array by index, and the admin preview plugin patches
+    // that same array in place.
+    stories: computed(() => sortByDate(collection.content?.stories ?? [])),
   }
 }
 

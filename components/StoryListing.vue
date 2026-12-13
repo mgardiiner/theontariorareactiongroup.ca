@@ -55,6 +55,12 @@
                 <span class="story-meta-tag">{{ story.category }}</span>
                 <span aria-hidden="true">·</span>
                 <span>{{ story.readTime }}</span>
+                <!-- A story published before the date field existed has none;
+                     the separator goes with it rather than leaving a stray dot. -->
+                <template v-if="storyDateLabel(story.date)">
+                  <span aria-hidden="true">·</span>
+                  <span>{{ storyDateLabel(story.date) }}</span>
+                </template>
               </div>
               <h3 class="story-title">{{ story.title }}</h3>
               <p class="story-quote">{{ story.quote }}</p>
@@ -95,6 +101,7 @@
 
 <script setup>
 import { photoFocus } from '~/utils/photoFocus'
+import { storyDateLabel } from '~/utils/storyDate'
 
 // One listing, two collections: Patient Stories and Finding My Voice. The
 // collection key picks the content file; everything below is identical.

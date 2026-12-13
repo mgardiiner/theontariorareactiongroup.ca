@@ -7,6 +7,7 @@ export type FieldType =
   | 'textarea'
   | 'html' // prose that may contain inline markup (<em>, <strong>, <a>); rendered with v-html on the site
   | 'url' // a link; renders like text with link-friendly hints
+  | 'date' // calendar picker, stored as ISO "YYYY-MM-DD" so it can be sorted
   | 'number'
   | 'boolean'
   | 'select'
@@ -34,6 +35,9 @@ export interface Field {
   paragraphs?: boolean
   itemLabelKey?: string // for 'list' of objects: which sub-field to show as each row's title
   addLabel?: string // for 'list'
+  // For a 'list' the SITE sorts for itself: replaces the editor's default
+  // "drag to set the order" note, which would otherwise promise too much.
+  orderNote?: string
   // The live page shows it with no fallback, so it can't be published empty (see missingRequired).
   // On a 'list': it needs at least one item.
   required?: boolean
@@ -306,6 +310,8 @@ function storiesSection(opts: {
         type: 'list',
         itemLabelKey: 'authorName',
         addLabel: 'Add a story',
+        orderNote:
+          'Stories are shown newest publish date first. Dragging ⠿ or using ↑ ↓ sets the order of stories that share a date.',
         fields: [
           { key: 'title', label: 'Headline', type: 'textarea', required: true },
           { key: 'quote', label: 'Pull quote', type: 'textarea' },
@@ -313,6 +319,12 @@ function storiesSection(opts: {
           { key: 'authorName', label: 'Author name', type: 'text' },
           { key: 'authorRole', label: 'Author role', type: 'text' },
           { key: 'readTime', label: 'Read time (e.g. 9 min read)', type: 'text' },
+          {
+            key: 'date',
+            label: 'Publish date',
+            type: 'date',
+            help: 'Sets where the story sits in the list — newest first — and shows on the card as the month and year. Leave it blank and the story sits after every dated one.',
+          },
           {
             key: 'body',
             label: 'Story body',

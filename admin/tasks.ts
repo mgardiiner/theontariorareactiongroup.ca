@@ -11,13 +11,14 @@
 // EVERY function here works on an immutable clone and never mutates its argument.
 
 import { reservedStorySlugs } from './schema'
+import { todayYmd } from '~/utils/storyDate'
 
 export type TaskKey = 'event' | 'story' | 'voice' | 'partner' | 'media'
 
 export interface TaskField {
   key: string
   label: string
-  kind: 'text' | 'area' | 'rich' | 'choice' | 'image'
+  kind: 'text' | 'area' | 'rich' | 'choice' | 'image' | 'date'
   required?: boolean
   placeholder?: string
   help?: string
@@ -164,6 +165,8 @@ export const tasks: Record<TaskKey, TaskConfig> = {
             kind: 'choice',
             choices: ['Caregiver', 'Patient', 'Clinician'],
           },
+          // Stories show newest first, so the date decides where this one lands.
+          { key: 'date', label: 'Publish date', kind: 'date' },
         ],
       },
       {
@@ -210,6 +213,8 @@ export const tasks: Record<TaskKey, TaskConfig> = {
             kind: 'choice',
             choices: ['Caregiver', 'Patient', 'Clinician'],
           },
+          // Stories show newest first, so the date decides where this one lands.
+          { key: 'date', label: 'Publish date', kind: 'date' },
         ],
       },
       {
@@ -452,7 +457,7 @@ export function readItems(task: TaskKey, content: any): TaskItem[] {
         big: s.initials || '',
         small: '',
         title: s.authorName || '',
-        meta: [s.category, s.readTime].filter(Boolean).join(DOT),
+        meta: [s.category, s.readTime, s.date].filter(Boolean).join(DOT),
         vals: {
           title: s.authorName || '',
           time: s.authorRole || '',
@@ -460,6 +465,9 @@ export function readItems(task: TaskKey, content: any): TaskItem[] {
           blurb: s.title || '',
           body: s.body || '',
           photo: s.image || '',
+          // Must be read back as well as written: an edit saves every val, so a
+          // date the form never loaded would be blanked on the way out.
+          date: s.date || '',
         },
         ref: { index },
       })
@@ -556,6 +564,7 @@ function applyStory(content: any, vals: Record<string, string>, ref: any): any {
   target.filterKey = filterMap[vals.format] || vals.format || ''
   target.title = vals.blurb || '' // the story headline
   target.body = vals.body || ''
+  target.date = vals.date || ''
   target.image = vals.photo || '' // story photo; blank = colour fallback
   // Derived-from-content fields (safe to recompute on edit too)
   target.initials = initialsOf(target.authorName)
@@ -580,8 +589,11 @@ function applyStory(content: any, vals: Record<string, string>, ref: any): any {
     target.imgClass = 's' + ((c.stories.length % 6) + 1) // round-robin s1..s6
     target.imgGradient = ''
     target.quote = ''
-    // Newest first: the listing renders the stored order, so a new story goes
-    // to the top. Reorder by dragging in the editor.
+    // A new story with no date would sort below every dated one, which is the
+    // opposite of posting it. Today is the sensible default, and it is editable.
+    if (!target.date) target.date = todayYmd()
+    // The site sorts by date, so this only decides where the story sits among
+    // ones sharing its date — and among same-day stories, newest posted first.
     c.stories.unshift(target)
   }
   return c

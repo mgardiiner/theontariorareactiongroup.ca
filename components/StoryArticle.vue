@@ -25,6 +25,11 @@
               <span class="hero-tag">{{ story.category }}</span>
               <span class="hero-dot" aria-hidden="true">·</span>
               <span class="hero-time">{{ story.readTime }}</span>
+              <!-- Older stories have no publish date; the dot goes with it. -->
+              <template v-if="storyDateLabel(story.date)">
+                <span class="hero-dot" aria-hidden="true">·</span>
+                <span class="hero-time">{{ storyDateLabel(story.date) }}</span>
+              </template>
             </div>
             <h1 class="hero-title">{{ story.title }}</h1>
             <div class="hero-author">
@@ -89,6 +94,7 @@
 
 <script setup>
 import { toParagraphs } from '~/utils/paragraphs'
+import { storyDateLabel } from '~/utils/storyDate'
 
 // One article layout for every story collection; the collection key decides
 // which content file the story, the breadcrumb and the share band come from.
