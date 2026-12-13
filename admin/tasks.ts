@@ -580,7 +580,9 @@ function applyStory(content: any, vals: Record<string, string>, ref: any): any {
     target.imgClass = 's' + ((c.stories.length % 6) + 1) // round-robin s1..s6
     target.imgGradient = ''
     target.quote = ''
-    c.stories.push(target)
+    // Newest first: the listing renders the stored order, so a new story goes
+    // to the top. Reorder by dragging in the editor.
+    c.stories.unshift(target)
   }
   return c
 }

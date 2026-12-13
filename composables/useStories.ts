@@ -48,6 +48,10 @@ export function useStoryCollection(key: string) {
   return {
     collection,
     content: collection.content,
+    // Stored order is display order: newest first. Stories carry no date, so
+    // "newest" is the order they were added — the editor adds each new story to
+    // the top of the list (admin/tasks.ts) and can drag any story anywhere, and
+    // the listing renders exactly what the editor shows.
     stories: computed(() => collection.content?.stories ?? []),
   }
 }
